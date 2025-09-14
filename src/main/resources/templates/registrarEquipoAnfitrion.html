@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${equipo.idEquipo == null ? 'Registrar Equipo Anfitrión' : 'Editar Equipo'}"></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+<div th:replace="fragments/navbar :: navbar"></div>
+<div class="container mx-auto py-10 px-4">
+    <div class="max-w-2xl mx-auto bg-white shadow rounded-lg p-8">
+        <h2 class="text-center text-2xl font-bold text-gray-900 mb-6"
+            th:text="${equipo.idEquipo == null ? 'Registrar Equipo' : 'Editar Equipo'}"></h2>
+
+        <form th:action="@{${equipo.idEquipo == null} ? '/anfitrion/equipos/registrar-equipo' : '/anfitrion/equipos/editar-equipo/' + ${equipo.idEquipo}}"
+              th:object="${equipo}" method="post" class="space-y-4">
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del Equipo</label>
+                <input type="text" th:field="*{nombre}" required
+                       class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ciudad</label>
+                <input type="text" th:field="*{ciudad}" required
+                       class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Logo (URL)</label>
+                <input type="text" th:field="*{logoUrl}"
+                       class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Fecha de Fundación</label>
+                <input type="date" th:field="*{fechaFuncacion}"
+                       class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+            </div>
+
+            <hr class="my-4">
+            <h4 class="text-lg font-semibold text-gray-800">Jugadores</h4>
+            <div id="jugadores-container">
+                <div th:each="jugador, iterStat : *{jugadores}" class="bg-gray-50 border rounded-lg p-4 mb-3">
+                    <h5 class="font-semibold text-gray-700 mb-2">Jugador</h5>
+
+                    <input type="hidden" th:field="*{jugadores[__${iterStat.index}__].idJugador}">
+
+                    <div class="mb-2">
+                        <label class="block text-sm text-gray-600">Nombre</label>
+                        <input type="text" th:field="*{jugadores[__${iterStat.index}__].nombre}"
+                               class="w-full border rounded-lg p-2">
+                    </div>
+                    <div class="mb-2">
+                        <label class="block text-sm text-gray-600">Dorsal</label>
+                        <input type="number" th:field="*{jugadores[__${iterStat.index}__].dorsal}" min="0" max="99"
+                               class="w-full border rounded-lg p-2">
+                    </div>
+                    <div class="mb-2">
+                        <label class="block text-sm text-gray-600">Fecha de Nacimiento</label>
+                        <input type="date" th:field="*{jugadores[__${iterStat.index}__].fechaNacimiento}"
+                               class="w-full border rounded-lg p-2" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="block text-sm text-gray-600">Posición</label>
+                        <input type="text" th:field="*{jugadores[__${iterStat.index}__].posicion}"
+                               class="w-full border rounded-lg p-2">
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="agregarJugador()"
+                    class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors mb-4">
+                + Agregar Jugador
+            </button>
+
+            <button type="submit"
+                    class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors"
+                    th:text="${equipo.idEquipo == null ? 'Registrar Equipo' : 'Actualizar Equipo'}">
+            </button>
+        </form>
+
+        <div th:if="${equipoRegistrado == false}" class="bg-red-100 text-red-700 p-3 rounded mb-4 flex items-center justify-between">
+            <span><i class="fas fa-exclamation-triangle mr-2"></i>Hubo un problema registrando el equipo</span>
+        </div>
+
+        <div th:if="${fechaInvalida}" class="mt-4 bg-red-100 text-red-700 p-3 rounded mb-4 flex items-center justify-between">
+            <span><i class="fas fa-exclamation-triangle mr-2"></i>La fecha de fundacion es invalida, no puedes crear un equipo con una fecha futura a hoy</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    let jugadorIndex = /* arranca en el tamaño actual si ya hay jugadores */
+        document.querySelectorAll("#jugadores-container .bg-gray-50").length;
+
+    function agregarJugador() {
+        const container = document.getElementById("jugadores-container");
+        const jugadorForm = `
+            <div class="bg-gray-50 border rounded-lg p-4 mb-3">
+                <h5 class="font-semibold text-gray-700 mb-2">Jugador</h5>
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-600">Nombre</label>
+                    <input type="text" name="jugadores[${jugadorIndex}].nombre" class="w-full border rounded-lg p-2">
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-600">Dorsal</label>
+                    <input type="number" name="jugadores[${jugadorIndex}].dorsal" min="0" max="99"
+                           class="w-full border rounded-lg p-2">
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-600">Fecha de Nacimiento</label>
+                    <input type="date" name="jugadores[${jugadorIndex}].fechaNacimiento"
+                           class="w-full border rounded-lg p-2">
+                </div>
+                <div class="mb-2">
+                    <label class="block text-sm text-gray-600">Posición</label>
+                    <input type="text" name="jugadores[${jugadorIndex}].posicion"
+                           class="w-full border rounded-lg p-2">
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML("beforeend", jugadorForm);
+        jugadorIndex++;
+    }
+</script>
+</body>
+</html>

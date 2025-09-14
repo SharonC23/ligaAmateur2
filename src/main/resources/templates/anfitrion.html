@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Anfitrión - Liga Amateur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="h-full bg-gray-100">
+<div class="min-h-full">
+    <div th:replace="fragments/navbar :: navbar"></div>
+
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto py-6 px-6 flex justify-between items-center">
+            <h1 class="text-3xl font-bold text-gray-900">Panel del Anfitrión</h1>
+            <div class="flex space-x-3">
+                <button onclick="abrirAnfitrionModal()" class="bg-gray-100 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-200 hover:scale-105 transition transform shadow-sm">
+                    <i class="fas fa-plus mr-2"></i>Registrar Anfitrion
+                </button>
+                <form th:action="@{/anfitrion/dashboard/generar-codigo}" method="post">
+                    <button type="submit"
+                            class="bg-indigo-600 text-white px-4 py-2 rounded-lg shadow hover:bg-indigo-700 hover:scale-105 transition transform">
+                        <i class="fas fa-key mr-2"></i>Generar Código
+                    </button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-8 px-6">
+
+        <div th:if="${registroExitoso}" class="bg-green-100 text-green-700 p-3 rounded mb-4 flex items-center justify-between">
+            <span><i class="fas fa-check-circle mr-2"></i>Se registro exitosamente el anfitrion, ahora el tambien podra gestionar la liga</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            <div class="bg-white rounded-xl p-6 shadow-md border border-gray-200 hover:shadow-lg transition">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center shadow">
+                        <i class="fas fa-users text-white text-lg"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500">Equipos Inscritos</p>
+                        <p class="text-3xl font-bold text-gray-900" th:text="${equiposInscritos}"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-md border border-gray-200 hover:shadow-lg transition">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-indigo-400 rounded-full flex items-center justify-center shadow">
+                        <i class="fas fa-calendar text-white text-lg"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500">Próximos Partidos</p>
+                        <p class="text-3xl font-bold text-gray-900" th:text="${partidos.size()}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md border border-gray-200">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-lg font-semibold text-gray-900">Próximos Partidos</h2>
+                <a th:href="@{/anfitrion/partidos/index}">
+                    <button class="text-indigo-600 hover:text-indigo-800 hover:scale-110 transition">
+                        <i class="fas fa-calendar-plus text-xl"></i>
+                    </button>
+                </a>
+            </div>
+
+            <div th:each="partido : ${partidos}" class="p-6 space-y-4">
+                <div class="p-5 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition">
+
+                    <!-- Fecha + estado -->
+                    <div class="flex justify-between items-center mb-2">
+                <span class="text-xs text-gray-500 font-medium"
+                      th:text="${partido.fecha} + ' ' + ${partido.hora}">
+                </span>
+
+                        <!-- Estado chip -->
+                        <span th:if="${partido.estado == 'FINALIZADO'}"
+                              class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+                      Finalizado
+                </span>
+                        <span th:if="${partido.resultadoLocal == null or partido.resultadoVisitante == null}"
+                              class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-semibold">
+                      Falta por jugar
+                </span>
+                        <span th:if="${partido.estado != 'FINALIZADO' and (partido.resultadoLocal != null and partido.resultadoVisitante != null)}"
+                              class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold"
+                              th:text="${partido.estado}">
+                </span>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-gray-900" th:text="${partido.equipoA.nombre}"></span>
+                        <img th:src="${partido.equipoA.logoUrl}" alt="Foto equipo"
+                             class="w-16 h-16 rounded-lg object-cover border" />
+
+                        <div th:if="${partido.estado == 'FINALIZADO'}"
+                             class="text-lg font-bold text-green-700">
+                            <span th:text="${partido.resultadoLocal}"></span>
+                            -
+                            <span th:text="${partido.resultadoVisitante}"></span>
+                        </div>
+                        <div th:if="${partido.resultadoLocal == null or partido.resultadoVisitante == null}"
+                             class="text-sm text-gray-400 italic">
+                            vs
+                        </div>
+
+                        <img th:src="${partido.equipoB.logoUrl}" alt="Foto equipo"
+                             class="w-16 h-16 rounded-lg object-cover border" />
+                        <span class="font-semibold text-gray-900" th:text="${partido.equipoB.nombre}"></span>
+                    </div>
+
+                    <p class="text-sm text-gray-500 mt-2" th:text="'Lugar: ' + ${partido.lugar}"></p>
+
+                    <form th:if="${partido.estado != 'FINALIZADO'}"
+                          th:action="@{/anfitrion/dashboard/agregar-resultado}" method="post"
+                          class="mt-4 flex flex-col md:flex-row items-center gap-2">
+
+                        <input type="hidden" name="idPartido" th:value="${partido.idPartido}"/>
+
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-medium text-gray-700"
+                                   th:text="${partido.equipoA.nombre}"></label>
+                            <input type="number" name="resultadoA" min="0"
+                                   class="w-16 border rounded-lg p-1 text-center focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+
+                        <span class="text-gray-500 font-bold">-</span>
+
+                        <div class="flex items-center gap-2">
+                            <label class="text-sm font-medium text-gray-700"
+                                   th:text="${partido.equipoB.nombre}"></label>
+                            <input type="number" name="resultadoB" min="0"
+                                   class="w-16 border rounded-lg p-1 text-center focus:ring-indigo-500 focus:border-indigo-500" required>
+                        </div>
+
+                        <button type="submit"
+                                class="mt-2 md:mt-0 bg-indigo-600 text-white px-4 py-2 rounded-lg shadow hover:bg-indigo-700 transition">
+                            Guardar Resultados
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div th:if="${codigo != null}" id="modal"
+         class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+        <div class="bg-white p-8 rounded-xl shadow-xl w-96 relative">
+            <h2 class="text-2xl font-bold mb-4 text-center">Código generado</h2>
+            <p class="text-gray-800 text-center text-lg mb-6 font-mono tracking-wide" th:text="${codigo}"></p>
+            <button onclick="cerrarModal()"
+                    class="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 hover:scale-105 transition">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <div id="AnfitrionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <h2 class="text-xl font-bold mb-4">Registrar Anfitrion</h2>
+
+            <form th:action="@{/anfitrion/dashboard/registrar-anfitrion}" method="post" class="space-y-4">
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nombres</label>
+                    <input type="text" name="nombres"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Apellidos</label>
+                    <input type="text" name="apellidos"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Correo Electronico</label>
+                    <input type="text" name="email"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Telefono De Contacto</label>
+                    <input type="tel" name="telefonoContacto"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Ciudad</label>
+                    <input type="text" name="ciudad"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Direccion de residencia</label>
+                    <input type="text" name="direccion"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Cedula</label>
+                    <input type="number" name="cedula"
+                              class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Contrasena</label>
+                    <input type="password" name="password"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeAnfitrionModal()"
+                            class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 bg-green-600 text-white rounded hover:bg-indigo-700">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function cerrarModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function closeAnfitrionModal() {
+            document.getElementById("AnfitrionModal").classList.add("hidden");
+            document.getElementById("AnfitrionModal").classList.remove("flex");
+        }
+
+        function abrirAnfitrionModal() {
+            document.getElementById("AnfitrionModal").classList.remove("hidden");
+            document.getElementById("AnfitrionModal").classList.add("flex");
+        }
+    </script>
+</div>
+</body>
+</html>

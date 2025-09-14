@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Jugador - Liga Amateur</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .btn-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation for Player -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold text-primary" href="#">
+                <i class="fas fa-futbol me-2"></i>Liga Amateur
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active text-primary fw-semibold" href="#">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-users me-1"></i>Mi Equipo
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-calendar me-1"></i>Partidos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="fas fa-chart-bar me-1"></i>Estadísticas
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center">
+                    <span class="text-muted me-3">
+                        <i class="fas fa-user-circle me-1"></i>
+                        Bienvenido, <span class="fw-semibold">Carlos Rodríguez</span>
+                    </span>
+                    <button class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-sign-out-alt me-1"></i>Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="main-content p-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 fw-bold text-dark mb-1">
+                        <i class="fas fa-user-athlete me-2 text-primary"></i>Mi Dashboard
+                    </h1>
+                    <p class="text-muted">Mediocampista • Real Madrid FC • Dorsal #10</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary">
+                        <i class="fas fa-edit me-2"></i>Editar Perfil
+                    </button>
+                    <button class="btn btn-custom">
+                        <i class="fas fa-users me-2"></i>Buscar Equipo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card p-4 text-center">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-3 mx-auto mb-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-calendar text-primary fs-4"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">12</h3>
+                        <p class="text-muted mb-0">Partidos Jugados</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card p-4 text-center">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3 mx-auto mb-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-futbol text-success fs-4"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">5</h3>
+                        <p class="text-muted mb-0">Goles</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card p-4 text-center">
+                        <div class="rounded-circle bg-warning bg-opacity-10 p-3 mx-auto mb-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-square text-warning fs-4"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">2</h3>
+                        <p class="text-muted mb-0">Tarjetas Amarillas</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card p-4 text-center">
+                        <div class="rounded-circle bg-danger bg-opacity-10 p-3 mx-auto mb-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-square text-danger fs-4"></i>
+                        </div>
+                        <h3 class="fw-bold mb-1">0</h3>
+                        <p class="text-muted mb-0">Tarjetas Rojas</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Próximos Partidos -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0 fw-semibold">
+                                <i class="fas fa-calendar-alt me-2 text-primary"></i>Próximos Partidos
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="border rounded p-3 mb-3 bg-light">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted">Hoy - 15:00</small>
+                                    <span class="badge bg-success">Próximo</span>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="fw-semibold">Real Madrid FC</span>
+                                    <span class="text-muted">vs</span>
+                                    <span class="fw-semibold">Barcelona SC</span>
+                                </div>
+                                <small class="text-muted">Estadio Central • Copa Primavera</small>
+                            </div>
+                            <div class="border rounded p-3 mb-3 bg-light">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted">Próximo Domingo - 17:30</small>
+                                    <span class="badge bg-secondary">Programado</span>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="fw-semibold">Atlético Unidos</span>
+                                    <span class="text-muted">vs</span>
+                                    <span class="fw-semibold">Real Madrid FC</span>
+                                </div>
+                                <small class="text-muted">Campo Municipal • Liga Metropolitana</small>
+                            </div>
+                            <div class="border rounded p-3 mb-3 bg-light">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted">15 Sep - 16:00</small>
+                                    <span class="badge bg-muted">Programado</span>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="fw-semibold">Real Madrid FC</span>
+                                    <span class="text-muted">vs</span>
+                                    <span class="fw-semibold">Valencia CF</span>
+                                </div>
+                                <small class="text-muted">Estadio Norte • Copa Primavera</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mi Equipo -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 fw-semibold">
+                                <i class="fas fa-shield-alt me-2 text-primary"></i>Mi Equipo
+                            </h5>
+                            <span class="badge bg-primary">Real Madrid FC</span>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="rounded-circle bg-primary bg-opacity-10 p-4 mx-auto mb-3" style="width: 80px; height: 80px;">
+                                <i class="fas fa-shield-alt text-primary fs-2"></i>
+                            </div>
+                            <h5 class="fw-bold">Real Madrid FC</h5>
+                            <p class="text-muted">Fundado en 2020 • Madrid</p>
+                            
+                            <div class="row text-start mt-4">
+                                <div class="col-6 mb-2">
+                                    <small class="text-muted">Posición en Liga:</small>
+                                    <div class="fw-semibold">1° lugar</div>
+                                </div>
+                                <div class="col-6 mb-2">
+                                    <small class="text-muted">Partidos:</small>
+                                    <div class="fw-semibold">12</div>
+                                </div>
+                                <div class="col-4 mb-2">
+                                    <small class="text-muted">Victorias:</small>
+                                    <div class="fw-semibold text-success">9</div>
+                                </div>
+                                <div class="col-4 mb-2">
+                                    <small class="text-muted">Empates:</small>
+                                    <div class="fw-semibold text-warning">2</div>
+                                </div>
+                                <div class="col-4 mb-2">
+                                    <small class="text-muted">Derrotas:</small>
+                                    <div class="fw-semibold text-danger">1</div>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-outline-primary w-100 mt-3">
+                                Ver Plantilla Completa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sanciones -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-semibold">
+                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Mis Sanciones
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3 bg-light">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-warning bg-opacity-10 p-2 me-3">
+                                        <i class="fas fa-square text-warning"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">Tarjeta Amarilla</h6>
+                                        <small class="text-muted">vs Barcelona SC • 5 Sep 2024</small>
+                                    </div>
+                                    <small class="text-muted">Juego brusco</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3 bg-light">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-warning bg-opacity-10 p-2 me-3">
+                                        <i class="fas fa-square text-warning"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">Tarjeta Amarilla</h6>
+                                        <small class="text-muted">vs Atlético Unidos • 28 Ago 2024</small>
+                                    </div>
+                                    <small class="text-muted">Protesta</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

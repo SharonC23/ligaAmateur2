@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Equipos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://kit.fontawesome.com/a2e0e6ad65.js" crossorigin="anonymous"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="max-w-6xl mx-auto mt-10 p-6 bg-white shadow rounded">
+    <h1 class="text-2xl font-bold mb-6">Equipos Registrados</h1>
+
+    <div th:if="${fechaInvalida}" class="bg-red-100 text-red-700 p-3 rounded mb-4 flex items-center justify-between">
+        <span><i class="fas fa-exclamation-triangle mr-2"></i>No puedes registrar una sancion en una fecha futura a hoy</span>
+    </div>
+
+    <div th:if="${equipoRegistrado}" class="bg-green-100 text-green-700 p-3 rounded mb-4 flex items-center justify-between">
+        <span><i class="fas fa-check-circle mr-2"></i>Equipo registrado exitosamente</span>
+    </div>
+
+    <div th:if="${jugadorRegistrado}" class="bg-green-100 text-green-700 p-3 rounded mb-4 flex items-center justify-between">
+        <span><i class="fas fa-check-circle mr-2"></i>Jugador registrado exitosamente</span>
+    </div>
+
+    <div class="space-y-4">
+        <div th:each="equipo : ${equipos}" class="bg-white shadow rounded-lg border border-gray-200 overflow-hidden">
+
+            <div class="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50"
+                 onclick="toggleSection(this)">
+
+                <div class="flex items-center space-x-4">
+                    <img th:src="${equipo.logoUrl}" alt="Foto equipo"
+                         class="w-16 h-16 rounded-lg object-cover border" />
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-800" th:text="${equipo.nombre}"></h2>
+                        <p class="text-sm text-gray-500">Ciudad: <span th:text="${equipo.ciudad}"></span></p>
+                        <p class="text-sm text-gray-500">Fundado: <span th:text="${equipo.fechaFuncacion}"></span></p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <a th:href="@{/anfitrion/equipos/editar-equipo/{id}(id=${equipo.idEquipo})}"
+                       class="text-blue-600 hover:underline">Editar</a>
+                    <form th:action="@{/anfitrion/equipos/eliminar-equipo/{id}(id=${equipo.idEquipo})}" method="post">
+                        <a onclick="return confirm('¿Seguro que deseas eliminar este equipo?')"
+                                class="text-red-600 hover:underline"><button type="submit">Eliminar</button></a>
+                    </form>
+                    <button class="transform transition-transform duration-300">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="hidden border-t border-gray-200 bg-gray-50 p-4">
+                <h3 class="text-sm font-semibold text-gray-600 mb-4">Jugadores</h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div th:if="${#lists.isEmpty(equipo.jugadores)}">
+                        <button type="button"
+                                th:onclick="'openJugadorModal(' + ${equipo.idEquipo} + ')'"
+                                class="text-sm text-indigo-600 hover:underline">
+                            Registrar Jugador
+                        </button>
+                    </div>
+
+                    <div th:each="jugador : ${equipo.jugadores}"
+                         class="bg-white shadow rounded-lg border p-4 flex flex-col hover:shadow-md transition">
+
+                        <div class="flex items-center space-x-4 mb-3">
+                            <div class="w-12 h-12 flex items-center justify-center rounded-full bg-indigo-100 text-indigo-600 font-bold text-lg">
+                                <span th:text="${jugador.dorsal}"></span>
+                            </div>
+                            <div>
+                                <h4 class="text-base font-semibold text-gray-800" th:text="${jugador.nombre}"></h4>
+                                <p class="text-sm text-gray-500" th:text="${jugador.posicion}"></p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end mb-3">
+                            <button type="button"
+                                    th:onclick="'openSancionModal(' + ${jugador.idJugador} + ')'"
+                                    class="text-sm text-indigo-600 hover:underline">
+                                Registrar sanción
+                            </button>
+                        </div>
+
+                        <div th:if="${!#lists.isEmpty(jugador.sanciones)}"
+                             class="space-y-2 border-t pt-3">
+                            <h5 class="text-sm font-semibold text-red-600">Sanciones</h5>
+                            <div th:each="sancion : ${jugador.sanciones}"
+                                 class="text-xs text-gray-700 bg-red-50 border border-red-200 rounded p-2">
+                                <p><span class="font-semibold">Fecha:</span> <span th:text="${sancion.fechaSancion}"></span></p>
+                                <p><span class="font-semibold">Tipo:</span> <span th:text="${sancion.tipo}"></span></p>
+                                <p><span class="font-semibold">Partidos:</span> <span th:text="${sancion.partidosSuspencion}"></span></p>
+                                <p th:if="${sancion.observacion != null}">
+                                    <span class="font-semibold">Observación:</span> <span th:text="${sancion.observacion}"></span>
+                                </p>
+                                <form th:action="@{/anfitrion/equipos/eliminar-sancion/{id}(id=${sancion.idSancion})}" method="post"><button class="bg-red-500 hover:bg-red-600 text-white font-bold mt-3 py-1 px-2 rounded" type="submit">Eliminar Sancion</button></form>
+                            </div>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(jugador.sanciones)}"
+                             class="text-xs text-gray-500 italic border-t pt-3">
+                            Sin sanciones registradas.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="sancionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <h2 class="text-xl font-bold mb-4">Registrar Sanción</h2>
+
+            <form th:action="@{/anfitrion/equipos/registrar-sancion}" method="post" class="space-y-4">
+                <input type="hidden" id="jugadorIdInput" name="idJugador"/>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Fecha de sanción</label>
+                    <input type="date" name="fechaSancion"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipo</label>
+                    <input type="text" name="tipo"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Partidos de suspensión</label>
+                    <input type="number" name="partidosSuspencion"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Observación (opcional)</label>
+                    <textarea name="observacion"
+                              class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeSancionModal()"
+                            class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 bg-green-600 text-white rounded hover:bg-indigo-700">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="jugadorModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <h2 class="text-xl font-bold mb-4">Registrar Jugador</h2>
+
+            <form th:action="@{/anfitrion/equipos/registrar-jugador}" method="post" class="space-y-4">
+                <input type="hidden" id="equipoIdInput" name="idEquipo"/>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nombre</label>
+                    <input type="text" name="nombre"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Dorsal</label>
+                    <input type="number" name="dorsal"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Fecha de Nacimiento</label>
+                    <input type="date" name="fechaNacimiento"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Posicion</label>
+                    <input type="text" name="posicion"
+                           class="w-full border rounded-lg p-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                </div>
+
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeJugadorModal()"
+                            class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 bg-green-600 text-white rounded hover:bg-indigo-700">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a th:href="@{/anfitrion/equipos/registrar}" class="px-4 py-2 bg-green-600 text-white rounded">Agregar Equipo</a>
+    </div>
+</div>
+
+<script>
+    function toggleSection(cardHeader) {
+        const card = cardHeader.parentElement;
+        const jugadoresSection = card.querySelector("div.hidden, div.block");
+        const arrow = cardHeader.querySelector("button i");
+
+        if (jugadoresSection.classList.contains("hidden")) {
+            jugadoresSection.classList.remove("hidden");
+            jugadoresSection.classList.add("block");
+            arrow.classList.add("rotate-180");
+        } else {
+            jugadoresSection.classList.remove("block");
+            jugadoresSection.classList.add("hidden");
+            arrow.classList.remove("rotate-180");
+        }
+    }
+
+    function toggleSanciones(button) {
+        const card = button.closest("div"); // el contenedor del botón
+        const sancionesDiv = card.parentElement.querySelector("div.hidden, div.block");
+
+        if (sancionesDiv.classList.contains("hidden")) {
+            sancionesDiv.classList.remove("hidden");
+            sancionesDiv.classList.add("block");
+        } else {
+            sancionesDiv.classList.remove("block");
+            sancionesDiv.classList.add("hidden");
+        }
+    }
+
+    function openSancionModal(jugadorId) {
+        document.getElementById("jugadorIdInput").value = jugadorId;
+        document.getElementById("sancionModal").classList.remove("hidden");
+        document.getElementById("sancionModal").classList.add("flex");
+    }
+
+    function closeSancionModal() {
+        document.getElementById("sancionModal").classList.add("hidden");
+        document.getElementById("sancionModal").classList.remove("flex");
+    }
+
+    function openJugadorModal(equipoId) {
+        document.getElementById("equipoIdInput").value = equipoId;
+        document.getElementById("jugadorModal").classList.remove("hidden");
+        document.getElementById("jugadorModal").classList.add("flex");
+    }
+
+    function closeJugadorModal() {
+        document.getElementById("jugadorModal").classList.add("hidden");
+        document.getElementById("jugadorModal").classList.remove("flex");
+    }
+</script>
+</body>
+</html>

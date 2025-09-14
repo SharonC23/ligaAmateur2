@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Partidos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="max-w-6xl mx-auto mt-10 p-6 bg-white shadow rounded-lg">
+    <h1 class="text-2xl font-bold mb-6">Partidos</h1>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full border border-gray-200 rounded-lg overflow-hidden">
+            <thead class="bg-gray-100 text-gray-700 text-sm">
+            <tr>
+                <th class="px-4 py-2 text-left border">LUGAR</th>
+                <th class="px-4 py-2 text-left border">Equipo Local</th>
+                <th class="px-4 py-2 text-left border">Equipo Visitante</th>
+                <th class="px-4 py-2 text-left border">Fecha</th>
+                <th class="px-4 py-2 text-left border">Resultado</th>
+                <th class="px-4 py-2 text-center border">Acciones</th>
+            </tr>
+            </thead>
+            <tbody class="text-sm">
+            <tr th:each="partido : ${partidos}" class="hover:bg-gray-50">
+                <td class="px-4 py-2 border" th:text="${partido.lugar}"></td>
+                <td class="px-4 py-2 border" th:text="${partido.equipoA.nombre}"></td>
+                <td class="px-4 py-2 border" th:text="${partido.equipoB.nombre}"></td>
+                <td class="px-4 py-2 border" th:text="${partido.fecha}"></td>
+                <td class="px-4 py-2 border"
+                    th:text="${(partido.resultadoLocal != null ? partido.resultadoLocal : 'Pendiente') + ' - ' + (partido.resultadoVisitante != null ? partido.resultadoVisitante : 'Pendiente')}">
+                </td>
+                <td class="px-4 py-2 text-center border space-x-2">
+                    <form th:action="@{/anfitrion/partidos/crear}" method="get">
+                        <input type="hidden" name="id" th:value="${partido.idPartido}"/>
+                        <button type="submit">
+                            <a class="text-indigo-600 hover:underline">Editar</a>
+                        </button>
+                    </form>
+
+                    <a th:href="@{/anfitrion/partidos/eliminar/{id}(id=${partido.idPartido})}"
+                       onclick="return confirm('¿Seguro que deseas eliminar este partido?')"
+                       class="text-red-600 hover:underline">Eliminar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6">
+        <a th:href="@{/anfitrion/partidos/crear}"
+           class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+            Programar Partido
+        </a>
+    </div>
+</div>
+</body>
+</html>
